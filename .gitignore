@@ -8,3 +8,6 @@ __pycache__/
 .DS_Store
 .streamlit/secrets.toml
 .venv/
+
+# local caches
+data/_*

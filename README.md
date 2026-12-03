@@ -4,6 +4,8 @@ Live at **https://hydrova.streamlit.app/**. A Streamlit app with three pages:
 
 - **Micro-hydro:** stream stretches, and the tax parcels they cross, with enough flow and drop for a ~100 kW
   run-of-river plant.
+- **Ground-mount solar:** open, buildable land (no tree clearing, ≤15% slope, not north-facing) summed for every
+  parcel, with the distance to the nearest transmission line and substation.
 - **Small wind:** hub-height wind and turbine output for every ~250 m cell, plus the parcels whose windiest spot
   clears a chosen capacity factor. Turbine size and tower height are adjustable.
 - **Other options & quarry water:** a ranked list of alternatives for the area, and a calculator for using a flooded
@@ -28,6 +30,7 @@ To refresh the data from the source services:
 ```bash
 python build_data.py --force                          # streams + parcels, ~3 min
 pip install rasterio && python build_wind.py --force  # wind atlas, federal land, parcel wind, ~3 min
+python build_solar.py --force                         # DEM, land cover, grid lines, parcel solar acres, ~5 min
 ```
 
 ## How it works
@@ -47,6 +50,9 @@ pip install rasterio && python build_wind.py --force  # wind atlas, federal land
 - `build_wind.py` reads Global Wind Atlas v4 Weibull A and k at 50 and 100 m over the two counties, with no full
   download. It also fetches USFS and NPS land and records each parcel's windiest cell. `wind.py` scales wind to hub
   height and integrates a generic turbine curve.
+- `build_solar.py` uses the USGS 3DEP 30 m DEM (slope and aspect) and ESA WorldCover 2021 (open land) to classify
+  every ~30 m cell, sums acres per parcel, and measures distances to HIFLD transmission lines and OpenStreetMap
+  substations.
 - `app.py` routes to `page_hydro.py`, `page_wind.py` and `page_other.py`. The hydro page is the Streamlit UI. Sliders set the size range, penstock length, design-flow basis, diversion share,
   efficiency and friction loss. Sites and parcels can be downloaded as CSV or GeoJSON.
 
@@ -72,6 +78,8 @@ python fetch_owners.py --skip-albemarle --nelson-csv nelson_owners.csv --id-col 
 
 - **Wind:** Global Wind Atlas v4 (DTU / World Bank, CC BY 4.0), ~250 m grid. It can't resolve individual knobs
   or tree lines, so measure on site before buying a turbine.
+- **Solar:** USGS 3DEP; ESA WorldCover 2021 (CC BY 4.0); HIFLD transmission lines; substations © OpenStreetMap
+  contributors (ODbL). Floodplains, wetlands and utility hosting capacity are not screened.
 - **Federal land:** USFS Basic Ownership and NPS boundaries.
 - **Flow:** USGS NHDPlus V2 EROM modeled flow. On small streams it can be off by ±30% or more, so gauge a site
   before designing.
