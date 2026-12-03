@@ -1,0 +1,10 @@
+# Owner names are kept local only -- never commit them.
+data/owners*
+*owner*.csv
+*owner*.parquet
+
+__pycache__/
+*.pyc
+.DS_Store
+.streamlit/secrets.toml
+.venv/

@@ -1,0 +1,8 @@
+streamlit>=1.30
+streamlit-folium>=0.18
+folium>=0.15
+branca
+geopandas>=0.14
+shapely>=2.0
+pyarrow
+requests
