@@ -1,7 +1,13 @@
-# Micro-hydro screening — Albemarle & Nelson Counties, VA
+# Renewable screening — Albemarle & Nelson Counties, VA
 
-A Streamlit map of stream stretches, and the tax parcels they cross, that have enough flow and drop for a
-~100 kW run-of-river micro-hydro plant.
+Live at **https://hydrova.streamlit.app/**. A Streamlit app with three pages:
+
+- **Micro-hydro:** stream stretches, and the tax parcels they cross, with enough flow and drop for a ~100 kW
+  run-of-river plant.
+- **Small wind:** hub-height wind and turbine output for every ~250 m cell, plus the parcels whose windiest spot
+  clears a chosen capacity factor. Turbine size and tower height are adjustable.
+- **Other options & quarry water:** a ranked list of alternatives for the area, and a calculator for using a flooded
+  quarry for heat-pump heating and cooling, storage, floating solar or fire water.
 
 It's a **desk screen** built on modeled flows and 30 m elevation. Use it to pick places worth a site visit,
 not to design a plant.
@@ -17,10 +23,11 @@ The repo already includes the processed data in `data/`, so it runs as-is, inclu
 [Streamlit Community Cloud](https://streamlit.io/cloud). To deploy there, choose **New app**, point it at this
 repo, and set the main file to `app.py`.
 
-To refresh the data from the source services (takes about 3 minutes):
+To refresh the data from the source services:
 
 ```bash
-python build_data.py --force
+python build_data.py --force                          # streams + parcels, ~3 min
+pip install rasterio && python build_wind.py --force  # wind atlas, federal land, parcel wind, ~3 min
 ```
 
 ## How it works
@@ -37,7 +44,10 @@ python build_data.py --force
   - It removes overlapping candidates so each stretch of stream belongs to one site.
   - For each site, it splits the run across the parcels it crosses. This shows the head, and the kW, that one
     landowner could develop on their own parcel.
-- `app.py` is the Streamlit UI. Sliders set the size range, penstock length, design-flow basis, diversion share,
+- `build_wind.py` reads Global Wind Atlas v4 Weibull A and k at 50 and 100 m over the two counties, with no full
+  download. It also fetches USFS and NPS land and records each parcel's windiest cell. `wind.py` scales wind to hub
+  height and integrates a generic turbine curve.
+- `app.py` routes to `page_hydro.py`, `page_wind.py` and `page_other.py`. The hydro page is the Streamlit UI. Sliders set the size range, penstock length, design-flow basis, diversion share,
   efficiency and friction loss. Sites and parcels can be downloaded as CSV or GeoJSON.
 
 ## Owner names (optional, local only)
@@ -60,6 +70,9 @@ python fetch_owners.py --skip-albemarle --nelson-csv nelson_owners.csv --id-col 
 
 ## Data sources and caveats
 
+- **Wind:** Global Wind Atlas v4 (DTU / World Bank, CC BY 4.0), ~250 m grid. It can't resolve individual knobs
+  or tree lines, so measure on site before buying a turbine.
+- **Federal land:** USFS Basic Ownership and NPS boundaries.
 - **Flow:** USGS NHDPlus V2 EROM modeled flow. On small streams it can be off by ±30% or more, so gauge a site
   before designing.
 - **Head:** smoothed elevations from 30 m terrain data. Lidar or a field survey will refine them.
